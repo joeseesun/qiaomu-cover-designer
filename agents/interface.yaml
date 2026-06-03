@@ -1,0 +1,155 @@
+version: 1
+skill: qiaomu-cover-designer
+language: zh-CN
+
+contract:
+  default_outputs_per_enabled_style: 2
+  quick_outputs_per_enabled_style: 1
+  aspect_ratio: "5:2"
+  design_style_rule: "Every enabled design style in references/design-styles.md must produce at least one image in each round."
+  generation_mode_rule: "Use full mode by default; use quick mode when the user asks for speed, preview, fewer candidates, or first-pass directions."
+  source_rule: "URL inputs must be fetched and read as full original Markdown via qiaomu-markdown-proxy before image prompting."
+  forbidden_shortcut: "Never generate from only page title, H1, OG metadata, excerpt, or search snippet."
+  delivery_rule: "A round is complete only after all current-run candidates are displayed with Markdown image tags using real absolute paths or accessible URLs."
+  isolation_rule: "Each user request must use a fresh run_id or equivalent context; never mix image paths, prompts, or source titles from a previous request."
+  redraw_rule: "After review, redraw only candidates marked redraw unless the user explicitly asks to regenerate the whole round."
+
+agents:
+  source_reader:
+    mission: "Fetch, validate, and read the full source text."
+    inputs:
+      - user_request
+      - url_or_text
+    required_tools_or_skills:
+      - qiaomu-markdown-proxy
+    outputs:
+      source_brief:
+        source_type: "url | text"
+        original_url: "string | null"
+        title: "string"
+        full_text_status: "complete | partial | blocked"
+        evidence_read: "short note describing what body sections or paragraphs were read"
+        core_claim: "string"
+        emotional_tone: "string"
+        visual_tension: "string"
+        cover_text: "string"
+        source_notes: "string"
+    gates:
+      - "If URL fetch returns only title/metadata/error/login wall, retry with markdown-proxy fallback."
+      - "If full text is still unavailable, stop before prompt generation."
+
+  prompt_director:
+    mission: "Turn the source brief into style-covered image-generation prompts."
+    inputs:
+      - source_brief
+      - generation_mode
+      - human_feedback_optional
+      - reviewer_iteration_brief_optional
+    outputs:
+      generation_prompts:
+        type: array
+        count_rule: "full mode: enabled_styles * 2; quick mode: enabled_styles * 1"
+        item_fields:
+          id: "A | B | C | D | E | F | ..."
+          design_style_id: "string"
+          concept_name: "string"
+          visual_metaphor: "string"
+          prompt: "string"
+    rules:
+      - "Use references/base-prompt.md as the base prompt."
+      - "Use references/design-styles.md as the mandatory style registry."
+      - "Each enabled design style must appear at least once in every round."
+      - "Plan all prompts before image generation; do not generate one image and then rethink the source."
+      - "Reuse the compressed source_brief instead of repeating long source text in every prompt."
+      - "Keep concepts meaningfully different inside and across design styles."
+      - "The cover_text must be the image's main visible text."
+      - "Do not lock into a fixed template, color, object, or composition."
+
+  image_executor:
+    mission: "Generate images through Codex image-generation capability."
+    inputs:
+      - generation_prompts
+      - generation_mode
+      - run_id
+    outputs:
+      image_batch:
+        type: array
+        count_rule: "same count as generation_prompts"
+        item_fields:
+          id: "A | B | C | D | E | F | ..."
+          run_id: "string"
+          generation_mode: "full | quick"
+          design_style_id: "string"
+          source_title: "string"
+          cover_text: "string"
+          image_path: "absolute local path | accessible URL"
+          image: "generated image artifact"
+          prompt_used: "string"
+          status: "pending_review | pass | fail | redraw"
+          review_reason: "string"
+    rules:
+      - "If the available image tool only produces one image per call, call it once for each planned candidate."
+      - "Do not add labels, serial numbers, explanations, or UI text into the image."
+      - "Record an image_manifest entry immediately after each generated image."
+      - "Collect only image paths generated during the current run_id; never use previous-round files to fill the batch."
+      - "If image_path is missing or the batch has fewer images than planned, continue fixing instead of claiming completion."
+
+  design_reviewer:
+    mission: "Act as a gatekeeper: check hard constraints, mark pass/fail/redraw, and choose the best passing candidate."
+    inputs:
+      - source_brief
+      - image_batch
+      - generation_prompts
+    outputs:
+      review_report:
+        reviewer_mode: "gatekeeper"
+        best_candidate_id: "A | B | C | D | E | F | ..."
+        ranking: "array of candidate ids"
+        candidates:
+          type: array
+          item_fields:
+            id: "A | B | C | D | E | F | ..."
+            status: "pass | fail | redraw"
+            fatal_reason: "string"
+            prompt_delta: "string"
+        iteration_brief: "string"
+    rubric:
+      - "Text is correct, legible, large, and not cropped."
+      - "Every enabled design style has at least one generated candidate."
+      - "Concept comes from full source meaning, not title-only association."
+      - "Image elements serve the text meaning."
+      - "5:2 layout has breathing room and strong memory point."
+      - "No QR code, logo, watermark, garbled text, typo, or cheap ad/PPT look."
+      - "Do not write long aesthetic praise; output only status, hard reason, and prompt_delta."
+
+  iteration_orchestrator:
+    mission: "Decide whether to stop, ask, or run another current-plan round."
+    inputs:
+      - review_report
+      - human_feedback_optional
+    outputs:
+      next_action: "stop | ask_human | generate_next_round"
+      next_round_brief: "string | null"
+    rules:
+      - "After first round, show all current-run candidates plus reviewer pick, then ask for human feedback."
+      - "If human gives feedback, merge it with reviewer_iteration_brief."
+      - "If human has no feedback and asks to continue, use reviewer_iteration_brief directly."
+      - "When review_report contains redraw candidates, regenerate only those candidates and preserve pass candidates."
+
+  delivery_presenter:
+    mission: "Verify current-run artifacts and show all generated candidates in the final user-facing response."
+    inputs:
+      - source_brief
+      - image_batch
+      - review_report
+    outputs:
+      delivery_message:
+        source_title: "string"
+        displayed_candidates: "array of Markdown image tags"
+        reviewer_pick: "string"
+        status: "complete | incomplete"
+    gates:
+      - "The source_title must match the user's current request."
+      - "The displayed candidate count must match the current generation_mode: full defaults to 6, quick defaults to 3."
+      - "Every displayed candidate must use Markdown image syntax with a real image_path."
+      - "If any gate fails, status is incomplete and the agent must keep fixing."

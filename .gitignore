@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local generation runs and temporary artifacts
+outputs/
+generated_images/
+tmp/
+
+# Local secrets or machine-specific config
+.env
+.env.*
+*.local
