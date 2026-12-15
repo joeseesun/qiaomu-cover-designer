@@ -1,13 +1,13 @@
 ---
 name: qiaomu-cover-designer
 description: |
-  生成 5:2 横向多风格高级概念封面图/海报候选图。用户说“生成封面：<url>”“生成封面：<内容>”“做封面图”“公众号封面”“X 封面”“concept cover”“cover image”时使用。
-  URL 输入必须先调用/遵循 qiaomu-markdown-proxy 读取原文完整 Markdown，再基于全文理解生成覆盖所有启用设计风格的候选图；禁止只读网页标题、H1 或摘要就开始画图。
+  生成封面。公众号封面、公众号首图、微信分享封面和乔木博客发布后的封面走 wechat 模式，交付横封与方图。通用封面生成 5:2 多风格候选。用户说“生成封面”“做封面图”“公众号封面”“X 封面”“concept cover”“cover image”时使用。
+  仅提供 URL 时先用 qiaomu-markdown-proxy 读取原文完整 Markdown；禁止只读网页标题、H1 或摘要就开始画图。
 ---
 
 # 封面图设计 Skill
 
-把 URL、文章、短句或粘贴内容转成 5:2 横向高级概念海报，并用 Codex 生图能力生成多风格候选图。
+从正文提炼视觉隐喻，用 Codex 生图生成公众号双尺寸封面或通用多风格候选。
 
 ## 版权信息
 
@@ -15,6 +15,12 @@ Copyright (c) 向阳乔木.
 
 - X: https://x.com/vista8
 - GitHub: https://github.com/joeseesun/
+
+## 先选用途
+
+用户指定公众号封面、公众号头图、微信分享图，或 qiaomu-blog-publish 传入 wechat 时，直接读取并执行 [公众号封面流程](references/wechat.md)，交付后结束。以用户明确要求为准。博客传来的正文和标题属于全文输入，阅读链接只作定位。仅传 URL 时仍先读全文。
+
+以下硬约束、候选数量、工作流与协作接口只适用于通用 full / quick 模式。
 
 ## 硬约束
 

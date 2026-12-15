@@ -1,6 +1,6 @@
 # qiaomu-cover-designer
 
-> 把一篇文章、一段观点或一个标题，转成多风格 5:2 横向高级概念封面图。
+> 把文章变成公众号横封和分享方图，或生成多风格 5:2 概念封面。
 > Turn an article, idea, or headline into multiple 5:2 cinematic concept-cover candidates.
 
 <p align="center">
@@ -17,6 +17,19 @@ npx skills add joeseesun/qiaomu-cover-designer
 <p align="center">
   <img src="docs/assets/demo-cover.png" alt="qiaomu-cover-designer generated 5:2 concept cover example" width="100%" />
 </p>
+
+## 给公众号做封面
+
+说“给这篇文章做公众号封面”，附上定稿标题和正文。默认出一套 [公众号封面](references/wechat.md)，检查横图居中裁方后是否保留标题和关键动作。可与 [乔木博客发布 Skill](https://github.com/joeseesun/qiaomu-blog-opensource/tree/main/ecosystem/qiaomu-blog-publish-skill) 一起使用。
+
+- [ ] 启用智能体内置生图工具。只有链接时另需 qiaomu-markdown-proxy，粘贴正文可直接使用。
+- [ ] 安装 [ImageMagick 7](https://imagemagick.org/script/download.php)，在终端运行 `magick -version` 确认版本。macOS 可执行 `brew install imagemagick`。
+
+1. 在目标项目运行上面的安装命令，选择使用的智能体。
+2. 提供文章，说明“做公众号封面”。结果包含 1800×766、900×383 和 1:1 方图。
+3. 已有本轮横图时也可以本地检查裁切，在技能目录运行 `bash scripts/wechat-export.sh wide.png export`。新目录中可查看 `auto-crop.png`。如提示目录已存在，请改用新目录。
+
+以下多风格规则仅适用于通用封面。
 
 ## 为什么值得用
 
@@ -93,8 +106,10 @@ qiaomu-cover-designer/
 ├── SKILL.md
 ├── agents/interface.yaml
 ├── evals/trigger_eval.py
+├── scripts/wechat-export.sh
 ├── references/
 │   ├── design-styles.md
+│   ├── wechat.md
 │   ├── generation-workflow.md
 │   ├── review-rubric.md
 │   ├── source-intake.md
@@ -118,7 +133,7 @@ npx skills add joeseesun/qiaomu-cover-designer --list
 
 | 问题 | 原因 | 处理 |
 | --- | --- | --- |
-| 只生成了一张图 | 没有按 skill 工作流执行或用户明确要求单张 | 使用 `full` 模式，或明确说“生成多风格候选” |
+| 只生成了一张图 | 公众号默认一套，或用户明确要求单张 | 使用 `full` 模式，或明确说“生成多风格候选” |
 | 图中文字错了 | 生图模型对长中文标题不稳定 | 缩短主文字，删除小字，只重抽该候选 |
 | 候选里混入上一轮图片 | 没有建立本轮 manifest 或用 `find` 猜最新文件 | 使用 `run_id` 绑定本轮路径，交付前核对 source_title |
 | URL 只读到标题 | 抓取结果是摘要、目录、登录墙或错误页 | 使用 `qiaomu-markdown-proxy` fallback；仍失败则停止生成 |
@@ -128,6 +143,26 @@ npx skills add joeseesun/qiaomu-cover-designer --list
 - Skill 规则本身不包含 API Key、账号密码或私有 token。
 - URL 抓取和图片生成会依赖当前 Codex / Claude Code 环境中可用的工具。
 - 发布仓库不应包含本地运行产物；`outputs/` 已被 `.gitignore` 排除。
+
+<!-- qiaomu-profile:start -->
+## 关于向阳乔木
+
+向阳乔木（乔向阳 / Joe）是一位实践型 AI 产品与内容创作者，长期把前沿 AI 变化转译成可复用的工作流、产品判断、AI 编程实践、AI 搜索实践和 GEO/AI 营销方法。
+
+- 个人网站: https://qiaomu.ai
+- 博客: https://blog.qiaomu.ai
+- X: https://x.com/vista8
+- GitHub: https://github.com/joeseesun/
+- 微信公众号: 向阳乔木推荐看
+
+### 支持与关注
+
+| 打赏支持 | 微信公众号 |
+|---|---|
+| <img src="assets/qiaomu-profile/qiaomu_reward_qr.png" alt="向阳乔木打赏二维码" width="180" /> | <img src="assets/qiaomu-profile/qiaomu_wechat_public_account_qr.jpg" alt="向阳乔木推荐看公众号二维码" width="180" /> |
+| 感谢支持乔木持续分享 AI 实践 | 扫码关注「向阳乔木推荐看」 |
+
+<!-- qiaomu-profile:end -->
 
 ## English
 

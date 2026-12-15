@@ -2,6 +2,14 @@ version: 1
 skill: qiaomu-cover-designer
 language: zh-CN
 
+routing:
+  wechat:
+    trigger: "公众号封面、微信分享图或博客发布后传入 wechat"
+    workflow: "references/wechat.md"
+    outputs: ["wide.jpg", "standard.jpg", "square.jpg"]
+    review: "核对横封实际居中裁切与独立分享图"
+  default: "以下 contract 和 agents 仅适用于 full / quick"
+
 contract:
   default_outputs_per_enabled_style: 2
   quick_outputs_per_enabled_style: 1
